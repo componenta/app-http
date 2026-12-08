@@ -34,7 +34,9 @@ final class App implements HttpApplicationInterface
     public function run(): ?int
     {
         $request = $this->requestCreator->fromGlobals();
-        $pipeline = $this->pipelineFactory->createMiddlewarePipeline($this->sortedMiddlewares());
+        $pipeline = $this->pipelineFactory->createMiddlewarePipeline(
+            MiddlewareOrder::sort($this->middlewares),
+        );
 
         $response = $pipeline->handle($request);
 
@@ -78,21 +80,5 @@ final class App implements HttpApplicationInterface
             $container->get(PipelineFactoryInterface::class),
             $container->get(MiddlewareFactory::class),
         );
-    }
-
-    /**
-     * @return list<MiddlewareInterface>
-     */
-    private function sortedMiddlewares(): array
-    {
-        $entries = $this->middlewares;
-
-        usort(
-            $entries,
-            static fn (array $left, array $right): int => $right['priority'] <=> $left['priority']
-                ?: $left['order'] <=> $right['order'],
-        );
-
-        return array_column($entries, 'middleware');
     }
 }
