@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Componenta\App\Server\App;
+use Componenta\App\Server\MiddlewareOrder;
 use Componenta\Http\EmitterInterface;
 use Componenta\Http\Middleware\MiddlewareFactory;
 use Componenta\Http\Middleware\PipelineFactoryInterface;
@@ -112,6 +113,21 @@ final class AppHttpPriorityEmitter implements EmitterInterface
     }
 }
 
+it('uses the recorded registration order when priorities tie', function (): void {
+    $lower = new AppHttpPriorityMiddleware('lower');
+    $first = new AppHttpPriorityMiddleware('first');
+    $second = new AppHttpPriorityMiddleware('second');
+    $registrations = [
+        ['middleware' => $second, 'priority' => PHP_INT_MAX, 'order' => 2],
+        ['middleware' => $lower, 'priority' => PHP_INT_MAX - 1, 'order' => 0],
+        ['middleware' => $first, 'priority' => PHP_INT_MAX, 'order' => 1],
+    ];
+    $original = $registrations;
+
+    expect(MiddlewareOrder::sort($registrations))->toBe([$first, $second, $lower])
+        ->and($registrations)->toBe($original);
+});
+
 it('orders HTTP middleware by priority and preserves registration order for equal priority', function (): void {
     $pipelineFactory = new AppHttpPriorityPipelineFactory();
     $app = new App(
@@ -134,6 +150,27 @@ it('orders HTTP middleware by priority and preserves registration order for equa
         'default-b',
         'low',
     ]);
+});
+
+it('keeps a later registration behind earlier middleware at the same priority on the next run', function (): void {
+    $pipelineFactory = new AppHttpPriorityPipelineFactory();
+    $app = new App(
+        new AppHttpPriorityRequestCreator(),
+        new AppHttpPriorityEmitter(),
+        $pipelineFactory,
+        new MiddlewareFactory(new AppHttpPriorityMiddlewareResolver()),
+    );
+
+    $app->pipe(new AppHttpPriorityMiddleware('lower'), priority: PHP_INT_MAX - 1);
+    $app->pipe(new AppHttpPriorityMiddleware('first'), priority: PHP_INT_MAX);
+    $app->run();
+    expect($pipelineFactory->received)->toBe(['first', 'lower']);
+
+    $app->pipe(new AppHttpPriorityMiddleware('second'), priority: PHP_INT_MAX);
+    $pipelineFactory->received = [];
+    $app->run();
+
+    expect($pipelineFactory->received)->toBe(['first', 'second', 'lower']);
 });
 
 it('creates and runs the HTTP app through the shared app factory and real providers', function (): void {
