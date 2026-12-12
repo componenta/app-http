@@ -14,7 +14,7 @@ composer require componenta/app-http
 
 ## Зависимости
 
-Метод `App::createFromContainer()` и фабрики приложения принимают `Componenta\Config\ContainerValue`. Для пользовательского ID среды выполнения проверяется контракт `HttpApplicationInterface`.
+Метод `App::createFromContainer()` и фабрики приложения принимают `Componenta\Config\ContainerValue`. Для пользовательского ID среды выполнения фабрика вызывает `$container->service($id, HttpApplicationInterface::class)`.
 
 Пакет требует PHP `^8.5.13`, `componenta/app`, `componenta/config ^4.1`, `componenta/http-emitter`, `componenta/http-psr`, `componenta/middleware-factory`, `componenta/path-resolver`, `componenta/pipeline`, `nyholm/psr7-server`, PSR-11 и контракты PSR-15 промежуточных обработчиков.
 

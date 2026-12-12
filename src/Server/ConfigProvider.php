@@ -24,7 +24,7 @@ final class ConfigProvider extends BaseConfigProvider
                     throw new LogicException('HTTP runtime must identify a separate non-empty service ID.');
                 }
 
-                return $container->get($id, HttpApplicationInterface::class);
+                return $container->service($id, HttpApplicationInterface::class);
             },
         ];
     }
