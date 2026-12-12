@@ -4,25 +4,17 @@ declare(strict_types=1);
 
 namespace Componenta\App\Server;
 
-use Componenta\App\Exception\MiddlewarePipeException;
 use Componenta\Http\EmitterInterface;
-use Componenta\Http\Middleware\Exception\MiddlewareResolutionExceptionInterface;
 use Componenta\Http\Middleware\MiddlewareFactory;
 use Componenta\Http\Middleware\PipelineFactoryInterface;
 use Nyholm\Psr7Server\ServerRequestCreatorInterface;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
-use Psr\Http\Server\MiddlewareInterface;
 
 final class App implements HttpApplicationInterface
 {
-    /**
-     * @var list<array{middleware: MiddlewareInterface, priority: int, order: int}>
-     */
-    private array $middlewares = [];
-
-    private int $middlewareOrder = 0;
+    use RegistersMiddleware;
 
     public function __construct(
         private readonly ServerRequestCreatorInterface $requestCreator,
@@ -34,38 +26,13 @@ final class App implements HttpApplicationInterface
     public function run(): ?int
     {
         $request = $this->requestCreator->fromGlobals();
-        $pipeline = $this->pipelineFactory->createMiddlewarePipeline(
-            MiddlewareOrder::sort($this->middlewares),
-        );
+        $pipeline = $this->pipelineFactory->createMiddlewarePipeline($this->orderedMiddleware());
 
         $response = $pipeline->handle($request);
 
         $this->emitter->emit($response);
 
         return null;
-    }
-
-    /**
-     * @throws MiddlewareResolutionExceptionInterface
-     */
-    public function pipe(mixed $middleware, int $priority = 0): void
-    {
-        try {
-            $this->middlewares[] = [
-                'middleware' => $this->middlewareFactory->createMiddleware($middleware),
-                'priority' => $priority,
-                'order' => $this->middlewareOrder++,
-            ];
-        } catch (MiddlewareResolutionExceptionInterface $e) {
-            $caller = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1)[0];
-
-            throw new MiddlewarePipeException(
-                $e->definitionType,
-                $caller['file'] ?? 'unknown',
-                $caller['line'] ?? 0,
-                $e,
-            );
-        }
     }
 
     /**

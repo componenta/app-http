@@ -200,12 +200,14 @@ it('preserves middleware resolution diagnostics through the version three except
     );
 
     try {
-        $app->pipe(['unresolvable' => 'definition']);
+        $line = __LINE__ + 1;
+        $app->pipe(middleware: ['unresolvable' => 'definition']);
         $this->fail('The invalid middleware definition should fail.');
     } catch (\Componenta\App\Exception\MiddlewarePipeException $error) {
         expect($error->definitionType)->toBe('array')
             ->and($error->getPrevious())->toBeInstanceOf(\Componenta\Http\Middleware\Exception\MiddlewareResolutionExceptionInterface::class)
             ->and($error->getFile())->toBe(__FILE__)
-            ->and($error->getMessage())->toContain('array', __FILE__);
+            ->and($error->getLine())->toBe($line)
+            ->and($error->getMessage())->toContain('array', __FILE__, "line $line");
     }
 });

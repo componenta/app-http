@@ -33,6 +33,8 @@ The HTTP app creates a server request through `componenta/http-psr`, runs it thr
 
 During HTTP boot, `HttpBootloader` requires `config/pipeline.php` through the configured path resolver. That file is responsible for calling `$app->pipe(...)` on the HTTP boot target.
 
+Each application keeps its own middleware registrations. Higher priorities run first. Ties follow registration order, including middleware added between runs. If resolution fails, `MiddlewarePipeException` preserves the previous exception and the location of the call to `App::pipe()`.
+
 ```php
 <?php
 
