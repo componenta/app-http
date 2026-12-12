@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Componenta\App\Server;
 
+use Componenta\Config\ContainerValue;
 use Componenta\Http\EmitterInterface;
 use Componenta\Http\Middleware\MiddlewareFactory;
 use Componenta\Http\Middleware\PipelineFactoryInterface;
 use Nyholm\Psr7Server\ServerRequestCreatorInterface;
 use Psr\Container\ContainerExceptionInterface;
-use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
 
 final class App implements HttpApplicationInterface
@@ -39,7 +39,7 @@ final class App implements HttpApplicationInterface
      * @throws NotFoundExceptionInterface
      * @throws ContainerExceptionInterface
      */
-    public static function createFromContainer(ContainerInterface $container): App
+    public static function createFromContainer(ContainerValue $container): App
     {
         return new self(
             $container->get(ServerRequestCreatorInterface::class),

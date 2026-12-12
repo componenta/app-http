@@ -14,7 +14,9 @@ The package exposes `Componenta\App\Server\ConfigProvider` through Composer meta
 
 ## Dependencies
 
-The package requires PHP `^8.5.13`, `componenta/app`, `componenta/config`, `componenta/http-emitter`, `componenta/http-psr`, `componenta/middleware-factory`, `componenta/path-resolver`, `componenta/pipeline`, `nyholm/psr7-server`, PSR-11, and PSR-15 middleware contracts.
+`App::createFromContainer()` and the application factories take `Componenta\Config\ContainerValue`. A custom runtime service ID is checked against `HttpApplicationInterface`.
+
+The package requires PHP `^8.5.13`, `componenta/app`, `componenta/config ^4.1`, `componenta/http-emitter`, `componenta/http-psr`, `componenta/middleware-factory`, `componenta/path-resolver`, `componenta/pipeline`, `nyholm/psr7-server`, PSR-11, and PSR-15 middleware contracts.
 
 ## Registered Services
 

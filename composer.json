@@ -6,7 +6,7 @@
     "require": {
         "php": "^8.5.13",
         "componenta/app": "^6.0",
-        "componenta/config": "^4.0",
+        "componenta/config": "^4.1",
         "componenta/http-emitter": "^2.0",
         "componenta/http-psr": "^1.1.0",
         "componenta/middleware-factory": "^3.0",

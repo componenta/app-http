@@ -11,14 +11,13 @@ use Componenta\App\Scope;
 use Componenta\Config\ContainerValue;
 use LogicException;
 use Componenta\Config\ConfigProvider as BaseConfigProvider;
-use Psr\Container\ContainerInterface;
 
 final class ConfigProvider extends BaseConfigProvider
 {
     protected function getFactories(): array
     {
         return [
-            App::class => static fn (ContainerInterface $container): App => App::createFromContainer($container),
+            App::class => static fn (ContainerValue $container): App => App::createFromContainer($container),
             HttpApplicationInterface::class => static function (ContainerValue $container): HttpApplicationInterface {
                 $id = $container->config->get(ConfigKey::RUNTIME, App::class);
                 if (!is_string($id) || trim($id) === '' || $id === HttpApplicationInterface::class) {
