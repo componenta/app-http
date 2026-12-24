@@ -5,21 +5,21 @@
     "license": "MIT",
     "require": {
         "php": "^8.5.13",
-        "componenta/app": "^6.0",
+        "componenta/app": "^6.0.1",
         "componenta/config": "^4.1",
-        "componenta/http-emitter": "^2.0",
-        "componenta/http-psr": "^1.1.0",
-        "componenta/middleware-factory": "^3.0",
-        "componenta/path-resolver": "^1.0",
-        "componenta/pipeline": "^1.1.1",
-        "componenta/scope": "^1.0",
+        "componenta/http-emitter": "^2.0.1",
+        "componenta/http-psr": "^1.3",
+        "componenta/middleware-factory": "^3.1",
+        "componenta/path-resolver": "^1.0.2",
+        "componenta/pipeline": "^1.1.3",
+        "componenta/scope": "^1.0.1",
         "nyholm/psr7-server": "^1.1",
         "psr/container": "^2.0",
         "psr/http-server-middleware": "^1.0"
     },
     "require-dev": {
         "nyholm/psr7": "^1.8.2",
-        "pestphp/pest": "^4.0"
+        "pestphp/pest": "^4.0 || ^5.5"
     },
     "autoload": {
         "psr-4": {
@@ -38,7 +38,8 @@
             ]
         },
         "branch-alias": {
-            "dev-main": "4.1.x-dev"
+            "dev-main": "4.1.x-dev",
+            "dev-dev": "4.1.x-dev"
         }
     },
     "scripts": {
